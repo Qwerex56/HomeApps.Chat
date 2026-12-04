@@ -11,7 +11,7 @@ var T = { class: "chat-widget" }, E = {
 	class: "chat-widget__empty"
 }, j = u({
 	id: "chat",
-	routes: { "": () => import("./ChatPage-_D53Y0at.js") },
+	routes: { "": () => import("./ChatPage-B2FfieU_.js") },
 	widgets: { chat: /* @__PURE__ */ b(/* @__PURE__ */ g({
 		__name: "ChatWidget",
 		props: {
@@ -201,6 +201,7 @@ var T = { class: "chat-widget" }, E = {
 				approve: "Zatwierdź",
 				reject: "Odrzuć",
 				waitsForAdmin: "Czeka na zgodę admina.",
+				approveInPanel: "Za długa na kartę: admin zatwierdza w panelu Automatyzacje.",
 				until: "do {time}",
 				expired: "Wygasło, poproś jeszcze raz.",
 				waitsForAsker: "Czeka na potwierdzenie osoby, która prosiła.",
@@ -351,6 +352,7 @@ var T = { class: "chat-widget" }, E = {
 				approve: "Approve",
 				reject: "Reject",
 				waitsForAdmin: "Waits for an admin.",
+				approveInPanel: "Too long for a card: an admin approves in the Automations panel.",
 				until: "until {time}",
 				expired: "Expired, ask again.",
 				waitsForAsker: "Waits for the person who asked.",

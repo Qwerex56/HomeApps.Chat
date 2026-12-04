@@ -69,7 +69,7 @@ watch(
         <span class="chat-card__status">{{ host.t(`assistant.status.${statusOf(action)}`) }}</span>
       </div>
       <div
-        v-if="(statusOf(action) === 'NeedsConfirmation' && canDecide) || (statusOf(action) === 'NeedsApproval' && canApprove)"
+        v-if="(statusOf(action) === 'NeedsConfirmation' && canDecide) || (statusOf(action) === 'NeedsApproval' && canApprove && action.requestedAt)"
         class="chat-card__decide"
       >
         <Button
@@ -94,7 +94,7 @@ watch(
         {{ host.t('assistant.waitsForAsker') }}
       </p>
       <p v-else-if="statusOf(action) === 'NeedsApproval'" class="chat-card__until">
-        {{ host.t('assistant.waitsForAdmin') }}
+        {{ host.t(action.requestedAt ? 'assistant.waitsForAdmin' : 'assistant.approveInPanel') }}
       </p>
       <p v-else-if="statusOf(action) === 'Expired'" class="chat-card__until">
         {{ host.t('assistant.expired') }}

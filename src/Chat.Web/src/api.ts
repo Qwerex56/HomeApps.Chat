@@ -68,6 +68,8 @@ export interface AssistantAction {
   url: string | null
   confirmationId: string | null
   confirmBy: string | null
+  /** Approval lines: missing when the card does not show the whole automation. */
+  requestedAt?: string | null
 }
 
 export interface SettingsView {

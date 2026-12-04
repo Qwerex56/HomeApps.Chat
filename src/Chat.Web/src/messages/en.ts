@@ -107,6 +107,7 @@ export default {
     approve: 'Approve',
     reject: 'Reject',
     waitsForAdmin: 'Waits for an admin.',
+    approveInPanel: 'Too long for a card: an admin approves in the Automations panel.',
     until: 'until {time}',
     expired: 'Expired, ask again.',
     waitsForAsker: 'Waits for the person who asked.',

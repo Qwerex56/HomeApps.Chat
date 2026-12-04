@@ -735,7 +735,7 @@ var We = { class: "chat-composer" }, Ge = {
 				}, null, 2),
 				_("span", ot, y(t.description), 1),
 				_("span", st, y(s(a).t(`assistant.status.${m(t)}`)), 1)
-			]), m(t) === "NeedsConfirmation" && e.canDecide || m(t) === "NeedsApproval" && e.canApprove ? (c(), I("div", ct, [
+			]), m(t) === "NeedsConfirmation" && e.canDecide || m(t) === "NeedsApproval" && e.canApprove && t.requestedAt ? (c(), I("div", ct, [
 				p(u, {
 					label: s(a).t(t.status === "NeedsApproval" ? "assistant.approve" : "assistant.confirm"),
 					size: "small",
@@ -760,10 +760,10 @@ var We = { class: "chat-composer" }, Ge = {
 					"onClick"
 				]),
 				t.confirmBy ? (c(), I("span", lt, y(s(a).t("assistant.until", { time: e.time(t.confirmBy) })), 1)) : n("", !0)
-			])) : m(t) === "NeedsConfirmation" ? (c(), I("p", ut, y(s(a).t("assistant.waitsForAsker")), 1)) : m(t) === "NeedsApproval" ? (c(), I("p", dt, y(s(a).t("assistant.waitsForAdmin")), 1)) : m(t) === "Expired" ? (c(), I("p", ft, y(s(a).t("assistant.expired")), 1)) : n("", !0)], 2))), 128))], 8, it);
+			])) : m(t) === "NeedsConfirmation" ? (c(), I("p", ut, y(s(a).t("assistant.waitsForAsker")), 1)) : m(t) === "NeedsApproval" ? (c(), I("p", dt, y(s(a).t(t.requestedAt ? "assistant.waitsForAdmin" : "assistant.approveInPanel")), 1)) : m(t) === "Expired" ? (c(), I("p", ft, y(s(a).t("assistant.expired")), 1)) : n("", !0)], 2))), 128))], 8, it);
 		};
 	}
-}), [["__scopeId", "data-v-b4ba667f"]]), mt = { class: "chat-message__avatar" }, ht = { class: "chat-message__body" }, gt = {
+}), [["__scopeId", "data-v-474fd90b"]]), mt = { class: "chat-message__avatar" }, ht = { class: "chat-message__body" }, gt = {
 	key: 0,
 	class: "chat-message__author"
 }, _t = { class: "chat-message__row" }, vt = {

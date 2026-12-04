@@ -108,6 +108,7 @@ export default {
     approve: 'Zatwierdź',
     reject: 'Odrzuć',
     waitsForAdmin: 'Czeka na zgodę admina.',
+    approveInPanel: 'Za długa na kartę: admin zatwierdza w panelu Automatyzacje.',
     until: 'do {time}',
     expired: 'Wygasło, poproś jeszcze raz.',
     waitsForAsker: 'Czeka na potwierdzenie osoby, która prosiła.',
