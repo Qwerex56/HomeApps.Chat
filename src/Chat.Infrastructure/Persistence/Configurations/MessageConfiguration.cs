@@ -1,3 +1,4 @@
+using Chat.Domain.Assistant;
 using Chat.Domain.Conversations;
 using Chat.Domain.Messages;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +29,7 @@ internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.OwnsMany(m => m.Actions, action =>
         {
             action.ToJson("Actions");
-            action.Property(a => a.Description).HasMaxLength(1000);
+            action.Property(a => a.Description).HasMaxLength(AssistantAction.MaxDescriptionLength);
         });
         builder.Navigation(m => m.Actions).HasField("_actions").UsePropertyAccessMode(PropertyAccessMode.Field);
 

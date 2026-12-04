@@ -18,5 +18,8 @@ internal sealed class ConversationRepository(ChatDbContext db) : IConversationRe
             .Where(c => (householdId == null || c.HouseholdId == householdId) && c.Participants.Any(p => p.UserId == userId))
             .ToListAsync(cancellationToken);
 
+    public Task<Conversation?> FindHouseholdAsync(Guid householdId, CancellationToken cancellationToken) =>
+        db.Conversations.FirstOrDefaultAsync(c => c.HouseholdId == householdId && c.Kind == ConversationKind.Household, cancellationToken);
+
     public void Add(Conversation conversation) => db.Conversations.Add(conversation);
 }

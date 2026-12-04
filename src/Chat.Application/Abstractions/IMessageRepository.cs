@@ -28,5 +28,8 @@ public interface IMessageRepository
     /// <summary>The last <paramref name="count"/> messages before <paramref name="messageId"/>, oldest first, deleted ones left out.</summary>
     Task<IReadOnlyList<Message>> ListBeforeAsync(Guid conversationId, Guid messageId, int count, CancellationToken cancellationToken);
 
+    /// <summary>The cards JARVIS posted on his own in the household (automation approvals), deleted ones left out.</summary>
+    Task<IReadOnlyList<Message>> ListAssistantCardsAsync(Guid householdId, CancellationToken cancellationToken);
+
     void Add(Message message);
 }
