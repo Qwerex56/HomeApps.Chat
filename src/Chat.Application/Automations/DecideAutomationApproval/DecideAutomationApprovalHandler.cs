@@ -10,7 +10,7 @@ using HomeApps.Contracts.Events;
 namespace Chat.Application.Automations.DecideAutomationApproval;
 
 internal sealed class DecideAutomationApprovalHandler(
-    IMessageRepository messages, IConversationRepository conversations, Actors actors, IEventBus events, TimeProvider time)
+    IMessageRepository messages, IConversationRepository conversations, Actors actors, IEventBus events)
     : ICommandHandler<DecideAutomationApprovalCommand>
 {
     public async Task<Result> Handle(DecideAutomationApprovalCommand command, CancellationToken cancellationToken)
@@ -23,14 +23,15 @@ internal sealed class DecideAutomationApprovalHandler(
         }
 
         var card = found.Value.Message;
-        if (card.AuthorKind != AuthorKind.Assistant || !card.Actions.Any(a => a.WaitsForApproval(command.AutomationId)))
+        var requestedAt = card.Actions.FirstOrDefault(a => a.WaitsForApproval(command.AutomationId))?.RequestedAt;
+        if (card.AuthorKind != AuthorKind.Assistant || requestedAt is not { } shown)
         {
             return Result.Fail(ChatErrors.AssistantActionNotWaiting);
         }
 
         await events.PublishAsync(
             new AutomationApprovalSubmitted(
-                command.AutomationId, command.HouseholdId, actor.UserId, command.Approve, null, time.GetUtcNow()),
+                command.AutomationId, command.HouseholdId, actor.UserId, command.Approve, null, shown),
             cancellationToken);
         return Result.Ok();
     }

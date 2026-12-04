@@ -18,6 +18,9 @@ internal sealed class PostApprovalRequestHandler(
     IPluginEnablement enablement, IConversationRepository conversations, IMessageRepository messages, AfterCommit after,
     TimeProvider time) : ICommandHandler<PostApprovalRequestCommand>
 {
+    /// <summary>How JARVIS ends a summary he had to cut.</summary>
+    private const string CutSummary = "(całość w panelu Automatyzacje)";
+
     public async Task<Result> Handle(PostApprovalRequestCommand command, CancellationToken cancellationToken)
     {
         if (!await enablement.IsEnabledAsync(command.HouseholdId, cancellationToken)
@@ -33,11 +36,15 @@ internal sealed class PostApprovalRequestHandler(
         }
 
         await messages.CloseAsync(home, command.AutomationId, AssistantAction.Superseded, null, after, cancellationToken);
+        var text = $"{command.AuthorName} prosi o włączenie automatyzacji „{command.Name}”: {command.Summary}";
+        // Nobody approves with a click what the card does not show in full.
+        var whole = text.Length <= MessageText.MaxLength && !command.Summary.EndsWith(CutSummary, StringComparison.Ordinal);
         var card = Message.AssistantCard(
-            home, requestId, $"{command.AuthorName} prosi o włączenie automatyzacji „{command.Name}”: {command.Summary}",
+            home, requestId, text,
             new AssistantAction(
                 ApprovalCards.Cut($"Automatyzacja „{command.Name}”"), AssistantAction.NeedsApproval,
-                $"/homes/{command.HouseholdId}/automations", command.AutomationId, null),
+                $"/homes/{command.HouseholdId}/automations", command.AutomationId, null,
+                whole ? command.RequestedAt : null),
             time);
         messages.Add(card);
         after.Signal(home, SignalNames.MessageSent,
