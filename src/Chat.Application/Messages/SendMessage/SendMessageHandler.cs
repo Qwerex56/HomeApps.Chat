@@ -15,6 +15,7 @@ internal sealed class SendMessageHandler(
     IAttachmentRepository attachments,
     Actors actors,
     MessageNotifier notifier,
+    MessageAnnouncer announcer,
     AssistantCaller assistant,
     AfterCommit after,
     TimeProvider time)
@@ -59,6 +60,7 @@ internal sealed class SendMessageHandler(
         after.Signal(conversation.Value, SignalNames.MessageSent,
             new { command.HouseholdId, command.ConversationId, MessageId = message.Value.Id, AuthorId = actor.UserId });
         await notifier.NotifyAsync(conversation.Value, message.Value, ordered, cancellationToken);
+        await announcer.AnnounceAsync(conversation.Value, message.Value, cancellationToken);
         await assistant.AskIfAskedAsync(conversation.Value, message.Value, replyTo, cancellationToken);
         return message.Value.Id;
     }

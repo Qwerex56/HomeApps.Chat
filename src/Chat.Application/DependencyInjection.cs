@@ -1,5 +1,6 @@
 using Chat.Application.Assistant.AskAssistant;
 using Chat.Application.Common;
+using Chat.Application.Messages;
 using Chat.Application.Notifications;
 using HomeApps.Plugins;
 using MediatR;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<Actors>();
         services.AddScoped<AfterCommit>();
         services.AddScoped<MessageNotifier>();
+        services.AddScoped<MessageAnnouncer>();
         services.AddScoped<AssistantCaller>();
         return services;
     }

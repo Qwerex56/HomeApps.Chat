@@ -7,6 +7,22 @@ namespace Chat.Api.Tests;
 public sealed class MessageTests(ChatFactory factory) : IClassFixture<ChatFactory>
 {
     [Fact]
+    public async Task A_message_in_Dom_is_the_households_event_and_in_a_room_each_other_participants_own()
+    {
+        var h = await AHousehold.SwitchedOnAsync(factory);
+        var room = await h.CreateRoomAsync(h.Member, "Wakacje", h.Admin, h.Other);
+
+        var home = await h.SendAsync(h.Owner, await h.HomeAsync(), "Obiad");
+        var inRoom = await h.SendAsync(h.Member, room, "Bilety");
+
+        var posted = Assert.Single(factory.Published.OfType<HomeApps.Chat.Contracts.MessagePosted>(), e => e.MessageId == home.Id);
+        Assert.Equal((h.Id, h.Owner), (posted.HouseholdId, posted.AuthorId));
+        var received = factory.Published.OfType<HomeApps.Chat.Contracts.MessageReceived>().Where(e => e.MessageId == inRoom.Id).ToList();
+        Assert.Equal(new[] { h.Admin, h.Other }.Order(), received.Select(e => e.UserId).Order());
+        Assert.DoesNotContain(factory.Published.OfType<HomeApps.Chat.Contracts.MessagePosted>(), e => e.MessageId == inRoom.Id);
+    }
+
+    [Fact]
     public async Task A_retried_send_with_the_same_client_id_gives_the_same_message()
     {
         var h = await AHousehold.SwitchedOnAsync(factory);
