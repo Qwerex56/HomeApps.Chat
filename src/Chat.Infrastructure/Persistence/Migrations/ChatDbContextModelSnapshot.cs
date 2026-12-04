@@ -529,6 +529,8 @@ namespace Chat.Infrastructure.Persistence.Migrations
                                 .IsRequired()
                                 .HasMaxLength(1000);
 
+                            b1.Property<DateTimeOffset?>("RequestedAt");
+
                             b1.Property<string>("Status")
                                 .IsRequired();
 

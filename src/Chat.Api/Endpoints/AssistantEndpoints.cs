@@ -1,4 +1,5 @@
 using Chat.Application.Assistant.ConfirmAction;
+using Chat.Application.Automations.DecideAutomationApproval;
 using Chat.Application.Settings;
 using Chat.Application.Settings.ChangeSettings;
 using Chat.Application.Settings.GetSettings;
@@ -28,6 +29,15 @@ internal sealed class AssistantEndpoints : IEndpoint
                 Guid confirmationId, DecisionRequest body, ISender sender, CancellationToken ct) =>
             {
                 var sent = await sender.Send(new ConfirmAssistantActionCommand(householdId, messageId, confirmationId, body.Approve), ct);
+                return sent.IsFailed ? sent.ToHttpResult() : Results.Accepted();
+            })
+            .Produces(StatusCodes.Status202Accepted);
+
+        // Accepted: JARVIS decides and the automation's card changes through MessageEdited.
+        household.MapPost("/messages/{messageId:guid}/automation-approvals/{automationId:guid}", async (Guid householdId, Guid messageId,
+                Guid automationId, DecisionRequest body, ISender sender, CancellationToken ct) =>
+            {
+                var sent = await sender.Send(new DecideAutomationApprovalCommand(householdId, messageId, automationId, body.Approve), ct);
                 return sent.IsFailed ? sent.ToHttpResult() : Results.Accepted();
             })
             .Produces(StatusCodes.Status202Accepted);

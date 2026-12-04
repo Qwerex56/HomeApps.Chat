@@ -1,4 +1,4 @@
-import { C as e, F as t, G as n, H as r, I as i, O as a, R as o, S as s, T as c, V as l, _ as u, c as d, d as f, g as p, h as m, i as h, k as g, n as _, p as v, r as y, t as b, w as x, x as S, y as C, z as w } from "./_plugin-vue_export-helper-B9B-GG00.js";
+import { C as e, F as t, G as n, H as r, I as i, O as a, R as o, S as s, T as c, V as l, _ as u, c as d, d as f, g as p, h as m, i as h, k as g, n as _, p as v, r as y, t as b, w as x, x as S, y as C, z as w } from "./_plugin-vue_export-helper-Cnf7ZIW1.js";
 // src/ChatWidget.vue?vue&type=script&setup=true&lang.ts
 var T = { class: "chat-widget" }, E = {
 	key: 0,
@@ -11,7 +11,7 @@ var T = { class: "chat-widget" }, E = {
 	class: "chat-widget__empty"
 }, j = u({
 	id: "chat",
-	routes: { "": () => import("./ChatPage-BGYOOSW_.js") },
+	routes: { "": () => import("./ChatPage-B2FfieU_.js") },
 	widgets: { chat: /* @__PURE__ */ b(/* @__PURE__ */ g({
 		__name: "ChatWidget",
 		props: {
@@ -198,15 +198,23 @@ var T = { class: "chat-widget" }, E = {
 				actions: "Co zrobił JARVIS",
 				confirm: "Potwierdź",
 				cancel: "Anuluj",
+				approve: "Zatwierdź",
+				reject: "Odrzuć",
+				waitsForAdmin: "Czeka na zgodę admina.",
+				approveInPanel: "Za długa na kartę: admin zatwierdza w panelu Automatyzacje.",
 				until: "do {time}",
 				expired: "Wygasło, poproś jeszcze raz.",
 				waitsForAsker: "Czeka na potwierdzenie osoby, która prosiła.",
 				status: {
 					Done: "Zrobione",
 					Failed: "Nie udało się",
-					NeedsConfirmation: "Czeka",
+					NeedsConfirmation: "Czeka na potwierdzenie",
 					Denied: "Anulowane",
-					Expired: "Wygasło"
+					Expired: "Wygasło",
+					NeedsApproval: "Czeka na zgodę",
+					Approved: "Zatwierdzone",
+					Rejected: "Odrzucone",
+					Superseded: "Zastąpione nowszą prośbą"
 				}
 			}
 		},
@@ -341,6 +349,10 @@ var T = { class: "chat-widget" }, E = {
 				actions: "What JARVIS did",
 				confirm: "Confirm",
 				cancel: "Cancel",
+				approve: "Approve",
+				reject: "Reject",
+				waitsForAdmin: "Waits for an admin.",
+				approveInPanel: "Too long for a card: an admin approves in the Automations panel.",
 				until: "until {time}",
 				expired: "Expired, ask again.",
 				waitsForAsker: "Waits for the person who asked.",
@@ -349,7 +361,11 @@ var T = { class: "chat-widget" }, E = {
 					Failed: "Failed",
 					NeedsConfirmation: "Waiting",
 					Denied: "Cancelled",
-					Expired: "Expired"
+					Expired: "Expired",
+					NeedsApproval: "Awaiting approval",
+					Approved: "Approved",
+					Rejected: "Rejected",
+					Superseded: "Replaced by a newer request"
 				}
 			}
 		}

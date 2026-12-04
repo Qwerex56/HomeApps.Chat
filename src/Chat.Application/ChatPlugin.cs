@@ -1,5 +1,6 @@
 using HomeApps.Contracts.Accounts;
 using HomeApps.Contracts.Assistant;
+using HomeApps.Contracts.Events;
 using HomeApps.Contracts.Households;
 using HomeApps.Plugins.Manifest;
 
@@ -67,7 +68,8 @@ public static class ChatPlugin
         Mcp = new PluginMcp(["send_message", "unread_summary", "read_conversation"]),
         Notifications = [new PluginNotificationCategory(MessageNotification, new LocalizedText("Wiadomości", "Messages"))],
         Events = new PluginEvents(
-            [typeof(AssistantInvoked), typeof(AssistantConfirmed)],
-            [typeof(MemberLeft), typeof(MemberRoleChanged), typeof(UserErased), typeof(AssistantWorking), typeof(AssistantResponded)]),
+            [typeof(AssistantInvoked), typeof(AssistantConfirmed), typeof(AutomationApprovalSubmitted)],
+            [typeof(MemberLeft), typeof(MemberRoleChanged), typeof(UserErased), typeof(AssistantWorking), typeof(AssistantResponded),
+                typeof(AutomationApprovalRequested), typeof(AutomationApprovalDecided)]),
     };
 }

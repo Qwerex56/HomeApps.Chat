@@ -13,5 +13,8 @@ public interface IConversationRepository
     /// <summary>Rooms and direct conversations listing <paramref name="userId"/>, in one household or (<c>null</c>) everywhere.</summary>
     Task<IReadOnlyList<Conversation>> ListWithParticipantAsync(Guid? householdId, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>The household's own conversation "Dom".</summary>
+    Task<Conversation?> FindHouseholdAsync(Guid householdId, CancellationToken cancellationToken);
+
     void Add(Conversation conversation);
 }

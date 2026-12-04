@@ -167,7 +167,8 @@ watch(
 // --- JARVIS's card: the decision goes to him; his new card line comes back as MessageEdited ------------------------
 async function decide(message: MessageView, confirmationId: string, approve: boolean, done: () => void) {
   try {
-    await api.value.decide(message.id, confirmationId, approve)
+    const approval = message.actions.some((a) => a.confirmationId === confirmationId && a.status === 'NeedsApproval')
+    await (approval ? api.value.decideAutomation : api.value.decide)(message.id, confirmationId, approve)
   } catch (error) {
     fail(error)
     // Not waiting any more (409 assistant.not_waiting) or otherwise stale: show what the server has.
@@ -335,6 +336,7 @@ const gallery = ref<{ items: AttachmentView[]; index: number } | null>(null)
             :avatar-of="avatarOf"
             :can-act="canAct(row.message)"
             :can-react="writable"
+            :can-approve="canModerate"
             :seen="row.message.id === seenId"
             :time-of="format.time"
             @menu="openMenu(row.message, $event)"

@@ -19,6 +19,8 @@ const props = defineProps<{
   avatarOf: (userId: string | null | undefined) => string | null
   canAct: boolean
   canReact: boolean
+  /** Admins of the household approve automations on JARVIS's card. */
+  canApprove?: boolean
   /** Direct conversations: the other person has read up to here. */
   seen: boolean
   /** For JARVIS's card: the time a waiting action may still be confirmed. */
@@ -109,6 +111,7 @@ const reactionTitle = (userIds: string[]) => userIds.map((id) => props.nameOf(id
         v-if="message.actions.length && !message.deleted"
         :actions="message.actions"
         :can-decide="asker"
+        :can-approve="canApprove"
         :time="timeOf"
         @decide="(id, approve, done) => emit('decide', id, approve, done)"
       />

@@ -13,6 +13,7 @@ z lokalnego feedu) oraz kontraktu pluginów (`docs/plugins.md` w HomeApps). Plan
 | C3 `chat/web` | UI pluginu (`src/Chat.Web`) i widżet | gotowe |
 | C4 `chat/docker` | obraz z `ffmpeg`, `compose.yaml`, wolumin `chat_media` | gotowe |
 | C5 `chat/mcp` | narzędzia MCP dla JARVIS-a (etap J1 planu JARVIS-a, kit 2.3.0) | gotowe |
+| S6 `household-events` | Karta „Zatwierdź / Odrzuć” automatyzacji w „Dom” (tylko Admin domu); wymaga kontraktów `AutomationApproval*` z kitu HomeApps | gotowe |
 | J3 `chat/assistant` | `@Jarvis` w rozmowach domu i pokojach (etap J3 planu JARVIS-a) | gotowe |
 
 ## Wymagania
@@ -104,6 +105,16 @@ JARVIS ma własne limity. Ręcznie: MCP Inspector, Streamable HTTP `http://local
 - Karta: przyciski „Potwierdź” / „Anuluj” ma tylko osoba, która pytała
   (`POST messages/{id}/actions/{confirmationId}` `{approve}` → `202`, czat wysyła `AssistantConfirmed`); inni widzą
   stan. W polu pisania `@` podpowiada „Jarvis” (Tab wstawia).
+
+## Karta zatwierdzania automatyzacji (HomeApps 3.0.1+)
+
+- Gdy członek domu zapisze automatyzację, która wymaga zgody Admina, w „Dom” pojawia się karta z nazwą, autorem i opisem
+  przepływu. Admin (`chat.moderate`) klika „Zatwierdź” albo „Odrzuć”; decyzja trafia do JARVIS-a
+  (`AutomationApprovalSubmitted`), a karta pokazuje, kto zdecydował. Starsza karta tej samej automatyzacji dostaje
+  status „Nieaktualne”.
+- Kontrakty `AutomationApproval*` pochodzą z HomeApps: po ich zmianie uruchom `scripts/pack.sh` w HomeApps przed
+  budowaniem.
+- Szczegóły: `docs/plugin-chat.md` i `docs/jarvis.md` w HomeApps.
 
 ## Domena w skrócie
 

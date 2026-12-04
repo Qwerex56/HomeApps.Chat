@@ -8,6 +8,8 @@ import type { AssistantAction } from './api'
 const props = defineProps<{
   actions: AssistantAction[]
   canDecide: boolean
+  /** Admins of the household decide on an automation's card. */
+  canApprove?: boolean
   time: (iso: string) => string
 }>()
 const emit = defineEmits<{
@@ -23,6 +25,10 @@ const icons: Record<string, string> = {
   NeedsConfirmation: 'pi pi-question-circle',
   Denied: 'pi pi-ban',
   Expired: 'pi pi-clock',
+  NeedsApproval: 'pi pi-question-circle',
+  Approved: 'pi pi-check-circle',
+  Rejected: 'pi pi-ban',
+  Superseded: 'pi pi-clock',
 }
 
 /** A waiting line past its time shows as expired before JARVIS says so. */
@@ -30,6 +36,8 @@ const statusOf = (action: AssistantAction) =>
   action.status === 'NeedsConfirmation' && action.confirmBy && Date.parse(action.confirmBy) < Date.now()
     ? 'Expired'
     : action.status
+
+const waits = (status: string) => status === 'NeedsConfirmation' || status === 'NeedsApproval'
 
 function decide(action: AssistantAction, approve: boolean) {
   if (!action.confirmationId) return
@@ -43,7 +51,7 @@ watch(
   () => props.actions.map((a) => a.status).join(),
   () => {
     const pending = props.actions.find((a) => a.confirmationId === busy.value)
-    if (!pending || pending.status !== 'NeedsConfirmation') busy.value = null
+    if (!pending || !waits(pending.status)) busy.value = null
   },
 )
 </script>
@@ -60,15 +68,18 @@ watch(
         <span class="chat-card__text">{{ action.description }}</span>
         <span class="chat-card__status">{{ host.t(`assistant.status.${statusOf(action)}`) }}</span>
       </div>
-      <div v-if="statusOf(action) === 'NeedsConfirmation' && canDecide" class="chat-card__decide">
+      <div
+        v-if="(statusOf(action) === 'NeedsConfirmation' && canDecide) || (statusOf(action) === 'NeedsApproval' && canApprove && action.requestedAt)"
+        class="chat-card__decide"
+      >
         <Button
-          :label="host.t('assistant.confirm')"
+          :label="host.t(action.status === 'NeedsApproval' ? 'assistant.approve' : 'assistant.confirm')"
           size="small"
           :loading="busy === action.confirmationId && busyApprove"
           @click="decide(action, true)"
         />
         <Button
-          :label="host.t('assistant.cancel')"
+          :label="host.t(action.status === 'NeedsApproval' ? 'assistant.reject' : 'assistant.cancel')"
           size="small"
           severity="secondary"
           :loading="busy === action.confirmationId && !busyApprove"
@@ -81,6 +92,9 @@ watch(
       </div>
       <p v-else-if="statusOf(action) === 'NeedsConfirmation'" class="chat-card__until">
         {{ host.t('assistant.waitsForAsker') }}
+      </p>
+      <p v-else-if="statusOf(action) === 'NeedsApproval'" class="chat-card__until">
+        {{ host.t(action.requestedAt ? 'assistant.waitsForAdmin' : 'assistant.approveInPanel') }}
       </p>
       <p v-else-if="statusOf(action) === 'Expired'" class="chat-card__until">
         {{ host.t('assistant.expired') }}
@@ -110,13 +124,15 @@ watch(
 .chat-card__line i {
   margin-top: 0.15rem;
 }
-.chat-card__line--Done i {
+.chat-card__line--Done i,
+.chat-card__line--Approved i {
   color: var(--p-green-600);
 }
 .chat-card__line--Failed i {
   color: var(--p-red-600);
 }
-.chat-card__line--NeedsConfirmation i {
+.chat-card__line--NeedsConfirmation i,
+.chat-card__line--NeedsApproval i {
   color: var(--p-amber-600);
 }
 .chat-card__text {

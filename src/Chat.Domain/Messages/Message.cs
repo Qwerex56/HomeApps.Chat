@@ -176,13 +176,7 @@ public sealed class Message
         ArgumentNullException.ThrowIfNull(asked);
         ArgumentNullException.ThrowIfNull(actions);
         ArgumentNullException.ThrowIfNull(time);
-        var clean = new string([.. (text ?? string.Empty).Where(c => !char.IsControl(c) || c is '\n' or '\t')]);
-        if (clean.Length > MessageText.MaxLength)
-        {
-            clean = clean[..(MessageText.MaxLength - 1)] + "…";
-        }
-
-        var validText = MessageText.Create(clean).ValueOrDefault;
+        var validText = AssistantText(text);
         var now = time.GetUtcNow();
         var message = new Message(Guid.CreateVersion7(now), conversation, AssistantId, validText, asked.Id, invocationId, SentVia.App, now)
         {
@@ -190,6 +184,26 @@ public sealed class Message
             MentionsAssistant = false,
         };
         message._actions.AddRange(actions);
+        conversation.MessageArrived(now);
+        return message;
+    }
+
+    /// <summary>
+    /// A card JARVIS posts on his own, answering nobody: a request to approve an automation (household-events 2.27).
+    /// <paramref name="requestId"/> is his client id, so a repeated request finds this message.
+    /// </summary>
+    public static Message AssistantCard(Conversation conversation, Guid requestId, string text, AssistantAction action, TimeProvider time)
+    {
+        ArgumentNullException.ThrowIfNull(conversation);
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(time);
+        var now = time.GetUtcNow();
+        var message = new Message(Guid.CreateVersion7(now), conversation, AssistantId, AssistantText(text), null, requestId, SentVia.App, now)
+        {
+            AuthorKind = AuthorKind.Assistant,
+            MentionsAssistant = false,
+        };
+        message._actions.Add(action);
         conversation.MessageArrived(now);
         return message;
     }
@@ -323,6 +337,17 @@ public sealed class Message
 
     /// <summary>An erased account's reactions disappear from everyone's messages (C5).</summary>
     public void RemoveReactionsOf(Guid userId) => _reactions.RemoveAll(r => r.UserId == userId);
+
+    private static MessageText? AssistantText(string? text)
+    {
+        var clean = new string([.. (text ?? string.Empty).Where(c => !char.IsControl(c) || c is '\n' or '\t')]);
+        if (clean.Length > MessageText.MaxLength)
+        {
+            clean = clean[..(MessageText.MaxLength - 1)] + "…";
+        }
+
+        return MessageText.Create(clean).ValueOrDefault;
+    }
 
     private Result CanSee(Conversation conversation, Actor actor)
     {

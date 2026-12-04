@@ -47,5 +47,10 @@ internal sealed class MessageRepository(ChatDbContext db) : IMessageRepository
         return latest;
     }
 
+    public async Task<IReadOnlyList<Message>> ListAssistantCardsAsync(Guid householdId, CancellationToken cancellationToken) =>
+        await db.Messages
+            .Where(m => m.HouseholdId == householdId && m.AuthorKind == AuthorKind.Assistant && m.ReplyToId == null && m.DeletedAt == null)
+            .ToListAsync(cancellationToken);
+
     public void Add(Message message) => db.Messages.Add(message);
 }
