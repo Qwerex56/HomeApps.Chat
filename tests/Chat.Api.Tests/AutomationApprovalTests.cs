@@ -17,7 +17,9 @@ public sealed class AutomationApprovalTests(ChatFactory factory) : IClassFixture
         var home = await h.HomeAsync();
         var automation = Guid.NewGuid();
         await PublishAsync(Request(h, automation, factory.Time.GetUtcNow()));
-        var requested = factory.Time.GetUtcNow().AddSeconds(1).AddTicks(7);
+        // To the microsecond, as JARVIS names a save.
+        var saved = factory.Time.GetUtcNow().AddSeconds(1);
+        var requested = saved.AddTicks(-(saved.Ticks % TimeSpan.TicksPerMicrosecond) + 10);
         await PublishAsync(Request(h, automation, requested));
         factory.Time.Advance(TimeSpan.FromMinutes(5));
         var cards = (await h.MessagesAsync(h.Member, home)).Where(m => m.AuthorKind == AuthorKind.Assistant).ToList();
