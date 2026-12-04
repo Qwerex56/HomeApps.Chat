@@ -13,6 +13,7 @@ z lokalnego feedu) oraz kontraktu pluginów (`docs/plugins.md` w HomeApps). Plan
 | C3 `chat/web` | UI pluginu (`src/Chat.Web`) i widżet | gotowe |
 | C4 `chat/docker` | obraz z `ffmpeg`, `compose.yaml`, wolumin `chat_media` | gotowe |
 | C5 `chat/mcp` | narzędzia MCP dla JARVIS-a (etap J1 planu JARVIS-a, kit 2.3.0) | gotowe |
+| S6 `household-events` | Karta „Zatwierdź / Odrzuć” automatyzacji w „Dom” (tylko Admin domu); wymaga kontraktów `AutomationApproval*` z kitu HomeApps | gotowe |
 | J3 `chat/assistant` | `@Jarvis` w rozmowach domu i pokojach (etap J3 planu JARVIS-a) | gotowe |
 
 ## Wymagania

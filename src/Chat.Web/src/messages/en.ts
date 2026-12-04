@@ -104,9 +104,12 @@ export default {
     actions: 'What JARVIS did',
     confirm: 'Confirm',
     cancel: 'Cancel',
+    approve: 'Approve',
+    reject: 'Reject',
+    waitsForAdmin: 'Waits for an admin.',
     until: 'until {time}',
     expired: 'Expired, ask again.',
     waitsForAsker: 'Waits for the person who asked.',
-    status: { Done: 'Done', Failed: 'Failed', NeedsConfirmation: 'Waiting', Denied: 'Cancelled', Expired: 'Expired' },
+    status: { Done: 'Done', Failed: 'Failed', NeedsConfirmation: 'Waiting', Denied: 'Cancelled', Expired: 'Expired', NeedsApproval: 'Awaiting approval', Approved: 'Approved', Rejected: 'Rejected', Superseded: 'Replaced by a newer request' },
   },
 }

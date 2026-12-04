@@ -59,7 +59,7 @@ export interface ReactionView {
 /** JARVIS writes as himself with this author id (jarvis-v1.md 5.1); he is not a member. */
 export const ASSISTANT_ID = '00000000-0000-0000-0000-000000000000'
 
-export type ActionStatus = 'Done' | 'Failed' | 'NeedsConfirmation' | 'Denied' | 'Expired'
+export type ActionStatus = 'Done' | 'Failed' | 'NeedsConfirmation' | 'Denied' | 'Expired' | 'NeedsApproval' | 'Approved' | 'Rejected' | 'Superseded'
 
 /** One line of JARVIS's action card, as he reported it. */
 export interface AssistantAction {
@@ -161,6 +161,9 @@ export function chatApi(http: AxiosInstance, apiBase: string, householdId: strin
     /** Only the person who asked; JARVIS answers with the new card line (MessageEdited). */
     decide: (messageId: string, confirmationId: string, approve: boolean) =>
       http.post(`${base}/messages/${messageId}/actions/${confirmationId}`, { approve }),
+    /** An automation's card: admins of the household; the card changes through MessageEdited. */
+    decideAutomation: (messageId: string, automationId: string, approve: boolean) =>
+      http.post(`${base}/messages/${messageId}/automation-approvals/${automationId}`, { approve }),
   }
 }
 
