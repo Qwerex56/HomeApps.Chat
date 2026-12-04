@@ -106,6 +106,16 @@ JARVIS ma własne limity. Ręcznie: MCP Inspector, Streamable HTTP `http://local
   (`POST messages/{id}/actions/{confirmationId}` `{approve}` → `202`, czat wysyła `AssistantConfirmed`); inni widzą
   stan. W polu pisania `@` podpowiada „Jarvis” (Tab wstawia).
 
+## Karta zatwierdzania automatyzacji (HomeApps 3.0.1+)
+
+- Gdy członek domu zapisze automatyzację, która wymaga zgody Admina, w „Dom” pojawia się karta z nazwą, autorem i opisem
+  przepływu. Admin (`chat.moderate`) klika „Zatwierdź” albo „Odrzuć”; decyzja trafia do JARVIS-a
+  (`AutomationApprovalSubmitted`), a karta pokazuje, kto zdecydował. Starsza karta tej samej automatyzacji dostaje
+  status „Nieaktualne”.
+- Kontrakty `AutomationApproval*` pochodzą z HomeApps: po ich zmianie uruchom `scripts/pack.sh` w HomeApps przed
+  budowaniem.
+- Szczegóły: `docs/plugin-chat.md` i `docs/jarvis.md` w HomeApps.
+
 ## Domena w skrócie
 
 - **`Conversation`**: „Dom” (nikogo nie wypisuje, decyduje członkostwo w domu), **pokój** (nazwa do 60 znaków,
