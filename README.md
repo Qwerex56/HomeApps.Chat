@@ -79,17 +79,30 @@ conversationId)`; do klienta idą małe sygnały z samymi id: `MessageSent`, `Me
 Dla JARVIS-a i innych klientów MCP, z tokenem osoby (też delegowanym), te same sprawdzenia uprawnień co API. Dom i
 rozmowę podaje się nazwą (bez względu na wielkość liter) albo id: „Dom”, nazwa pokoju albo imię osoby (rozmowa 1:1).
 Nazwa pasująca do kilku rozmów daje listę do wyboru zamiast zgadywania. Odpowiedzi to czysty tekst bez Markdownu,
-czas w lokalnej strefie serwera. Czytanie niczego nie oznacza jako przeczytane.
+czas w lokalnej strefie serwera. Czytanie niczego nie oznacza jako przeczytane (do tego jest `mark_read`).
 
 | Narzędzie | Argumenty | Co |
 |---|---|---|
 | `send_message` | `text`, `to?` (osoba, pokój, domyślnie „Dom”), `household?` | wysyła z `SentVia = Mcp`; rozmowę 1:1 zakłada, gdy jej nie ma; w UI dopisek „przez JARVIS-a” |
 | `unread_summary` | `household?` (pominięty = wszystkie domy z włączonym czatem) | rozmowy z nieprzeczytanymi i do 10 najnowszych cudzych wiadomości z każdej |
 | `read_conversation` | `with?` (domyślnie „Dom”), `limit?` (1–100, domyślnie 20), `household?` | ostatnie wiadomości, od najstarszej, z opisem załączników („zdjęcie 1600×1200”) |
+| `conversations` | `household?` | rozmowy osoby („Dom”, pokoje, 1:1) z liczbą nieprzeczytanych i czasem ostatniej wiadomości (tylko odczyt) |
+| `mark_read` | `with?` (domyślnie „Dom”), `household?` | oznacza rozmowę jako przeczytaną do najnowszej wiadomości, gdy osoba o to prosi |
 
 Gość czyta od dnia dołączenia i nie pisze. Limit wiadomości na minutę (`Chat:RateLimits`) dotyczy API, nie MCP:
 JARVIS ma własne limity. Ręcznie: MCP Inspector, Streamable HTTP `http://localhost:5410/plugins/chat/mcp`, nagłówek
 `Authorization: Bearer <token z przeglądarki>`.
+
+## Zdarzenia na busie domu (HomeApps 3.1+)
+
+Manifest ogłasza w `events.publishes` dwie wiadomości (`HomeApps.Chat.Contracts`), które JARVIS przenosi na bus zdarzeń
+domu (tylko identyfikatory, treść czyta się narzędziami z własnymi prawami):
+
+- `MessagePosted` (`message_posted`): ktoś napisał w „Dom”; zdarzenie domu dla domowników.
+- `MessageReceived` (`message_received`): wiadomość w pokoju albo rozmowie 1:1, osobno dla każdego uczestnika poza
+  autorem (`userId` = odbiorca), więc to zdarzenie jego konta i nikt inny go nie widzi.
+
+Wiadomości JARVIS-a (odpowiedzi w czacie) nie są ogłaszane.
 
 ## JARVIS w czacie (HomeApps 2.3.0+, plan JARVIS-a sekcja 5)
 
