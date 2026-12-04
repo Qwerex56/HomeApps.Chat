@@ -22,10 +22,28 @@ public sealed class McpTests(ChatFactory factory) : IClassFixture<ChatFactory>
 
         var tools = await mcp.ListToolsAsync();
 
-        Assert.Equal(["send_message", "unread_summary", "read_conversation"], json!["mcp"]!["tools"]!.AsArray().Select(t => t!.GetValue<string>()));
+        Assert.Equal(["send_message", "unread_summary", "read_conversation", "conversations", "mark_read"], json!["mcp"]!["tools"]!.AsArray().Select(t => t!.GetValue<string>()));
         Assert.Equal(ChatPlugin.Manifest.Mcp!.Tools.Order(StringComparer.Ordinal), tools.Select(t => t.Name).Order(StringComparer.Ordinal));
         Assert.True(tools.Single(t => t.Name == "unread_summary").ProtocolTool.Annotations!.ReadOnlyHint);
         Assert.True(tools.Single(t => t.Name == "read_conversation").ProtocolTool.Annotations!.ReadOnlyHint);
+        Assert.True(tools.Single(t => t.Name == "conversations").ProtocolTool.Annotations!.ReadOnlyHint);
+        Assert.False(tools.Single(t => t.Name == "mark_read").ProtocolTool.Annotations!.DestructiveHint);
+    }
+
+    [Fact]
+    public async Task Conversations_lists_unread_and_mark_read_clears_them()
+    {
+        var h = await AHousehold.SwitchedOnAsync(factory);
+        await h.SendAsync(h.Owner, await h.HomeAsync(), "Kolacja gotowa");
+        await using var mcp = await Connect(h.Member);
+
+        var before = await mcp.CallTextAsync("conversations", new Dictionary<string, object?>());
+        var marked = await mcp.CallTextAsync("mark_read", new Dictionary<string, object?> { ["with"] = "dom" });
+        var after = await mcp.CallTextAsync("conversations", new Dictionary<string, object?>());
+
+        Assert.Contains("- Dom (household, 1 unread, last ", before.Text, StringComparison.Ordinal);
+        Assert.Equal(("Dom in Mieszkanie is read.", false), marked);
+        Assert.Contains("- Dom (household, 0 unread", after.Text, StringComparison.Ordinal);
     }
 
     [Fact]

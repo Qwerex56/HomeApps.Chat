@@ -1,3 +1,4 @@
+using HomeApps.Chat.Contracts;
 using HomeApps.Contracts.Accounts;
 using HomeApps.Contracts.Assistant;
 using HomeApps.Contracts.Events;
@@ -65,10 +66,10 @@ public static class ChatPlugin
             // The household's page only: on /wall the chat would be read by whoever walks by (C12).
             Widgets = [new PluginWidget(Widget, new LocalizedText("Czat", "Chat"), WidgetSize.Medium, [WidgetPlace.Household])],
         },
-        Mcp = new PluginMcp(["send_message", "unread_summary", "read_conversation"]),
+        Mcp = new PluginMcp(["send_message", "unread_summary", "read_conversation", "conversations", "mark_read"]),
         Notifications = [new PluginNotificationCategory(MessageNotification, new LocalizedText("Wiadomości", "Messages"))],
         Events = new PluginEvents(
-            [typeof(AssistantInvoked), typeof(AssistantConfirmed), typeof(AutomationApprovalSubmitted)],
+            [typeof(AssistantInvoked), typeof(AssistantConfirmed), typeof(AutomationApprovalSubmitted), typeof(MessagePosted), typeof(MessageReceived)],
             [typeof(MemberLeft), typeof(MemberRoleChanged), typeof(UserErased), typeof(AssistantWorking), typeof(AssistantResponded),
                 typeof(AutomationApprovalRequested), typeof(AutomationApprovalDecided)]),
     };

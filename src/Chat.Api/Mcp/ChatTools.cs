@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Chat.Application.Common;
 using Chat.Application.Conversations.GetConversations;
+using Chat.Application.Conversations.MarkRead;
 using Chat.Application.Conversations.StartDirect;
 using Chat.Application.Messages.GetMessages;
 using Chat.Application.Messages.SendMessage;
@@ -162,6 +163,71 @@ internal sealed class ChatTools(ISender sender, IHouseholdDirectory directory, I
         }
 
         return ToolResult.Text(text.ToString());
+    }
+
+    [McpServerTool(Name = "conversations", Title = "Chat conversations", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Lists the person's chat conversations in a household: \"Dom\", rooms and direct ones, with unread counts and the last message's time.")]
+    public async Task<CallToolResult> Conversations(
+        [Description("The household's name or id. Leave out when the person is in one household.")] string? household = null,
+        CancellationToken cancellationToken = default)
+    {
+        var home = await directory.FindHouseholdAsync(household, cancellationToken);
+        if (home.IsFailed)
+        {
+            return ToolResult.Error(home.Errors);
+        }
+
+        var conversations = await sender.Send(new GetConversationsQuery(home.Value.Id), cancellationToken);
+        if (conversations.IsFailed)
+        {
+            return ToolResult.Error(conversations.Errors);
+        }
+
+        var names = await NamesAsync(home.Value.Id, cancellationToken);
+        var text = new StringBuilder();
+        foreach (var c in conversations.Value.OrderByDescending(c => c.LastMessageAt))
+        {
+            var kind = c.Kind switch { ConversationKind.Household => "household", ConversationKind.Room => "room", _ => "direct" };
+            var last = c.LastMessageAt is { } at ? string.Create(CultureInfo.InvariantCulture, $", last {TimeZoneInfo.ConvertTime(at, time.LocalTimeZone):yyyy-MM-dd HH:mm}") : string.Empty;
+            text.AppendLine(CultureInfo.InvariantCulture,
+                $"- {Title(c, names)} ({kind}, {c.Unread} unread{last}{(c.Archived ? ", archived" : string.Empty)}{(c.Muted ? ", muted" : string.Empty)})");
+        }
+
+        return ToolResult.Text(text.Length == 0 ? $"No conversations in {home.Value.Name}." : text.ToString().TrimEnd());
+    }
+
+    [McpServerTool(Name = "mark_read", Title = "Mark a conversation read", Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Marks a conversation read up to its newest message, when the person says they have seen it.")]
+    public async Task<CallToolResult> MarkRead(
+        [Description("A person's name (the direct conversation with them), a room's name, or \"Dom\" (default).")] string? with = null,
+        [Description("The household's name or id. Leave out when the person is in one household.")] string? household = null,
+        CancellationToken cancellationToken = default)
+    {
+        var home = await directory.FindHouseholdAsync(household, cancellationToken);
+        if (home.IsFailed)
+        {
+            return ToolResult.Error(home.Errors);
+        }
+
+        var target = (await TargetsAsync(home.Value.Id, forWriting: false, cancellationToken)).Bind(t => Pick(t, with));
+        if (target.IsFailed)
+        {
+            return ToolResult.Error(target.Errors);
+        }
+
+        var newest = await sender.Send(new GetMessagesQuery(home.Value.Id, target.Value.ConversationId!.Value, null, null, 1), cancellationToken);
+        if (newest.IsFailed)
+        {
+            return ToolResult.Error(newest.Errors);
+        }
+
+        if (newest.Value.Count == 0)
+        {
+            return ToolResult.Text($"No messages in {target.Value.Name} yet.");
+        }
+
+        var marked = await sender.Send(new MarkReadCommand(home.Value.Id, target.Value.ConversationId.Value, newest.Value[^1].Id), cancellationToken);
+        return ToolResult.From(marked, $"{target.Value.Name} in {home.Value.Name} is read.");
     }
 
     /// <summary>
